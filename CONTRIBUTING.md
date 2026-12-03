@@ -137,7 +137,7 @@ venv/bin/python dev/continuous_integration/precommit.py --overwrite
 The script:
 
 1. re-formats the code (`reformat`): the GDScripts with `gdformat` (configured in `gdformatrc`), the C# code with `dotnet format` and the Python scripts in `dev/` with `black`,
-2. lints the GDScripts with `gdlint` (`lint`),
+2. lints the GDScripts with `gdlint`, and the GitHub workflows with `actionlint` and `shellcheck` (`lint`),
 3. runs the C# unit tests (`dotnet-test`),
 4. builds the C# part of the game, so that Godot can load it (`build`),
 5. imports the project with Godot (`import`),
@@ -185,6 +185,7 @@ It installs the same versions of .NET, Godot and the Python tools as described a
 ## Publishing a release
 
 When you publish a release on GitHub, the workflow `.github/workflows/publish.yaml` exports the game for Linux, Windows and macOS, zips each package, and attaches the zips to the release.
+The shared workflow of the organization ([dinamika-games/.github], `notarize-macos.yml`) then signs the macOS app with our Developer ID, notarizes it with Apple, staples the ticket, and attaches it to the release in place of the unsigned one.
 The export presets live in `export_presets.cfg`.
 They include the ONNX models explicitly (`include_filter`), since Godot does not export them as resources otherwise.
 
@@ -198,8 +199,11 @@ $GODOT --headless --script dev/write_godot_licenses.gd
 
 The script has a shebang, so if `godot` is on your path, you can also run `dev/write_godot_licenses.gd` directly.
 
-You can also start the workflow by hand in the Actions tab to try out the packaging.
-The packages are then only uploaded as the artifacts of the workflow run.
+You can also start the workflow by hand in the Actions tab.
+Without a tag, it only tries out the packaging, and the packages (including the notarized macOS one) are only uploaded as the artifacts of the workflow run.
+With the tag of an existing release, it also attaches the packages to that release; note that they are then built from the branch the workflow runs on, not from the tag.
+
+[dinamika-games/.github]: https://github.com/dinamika-games/.github
 
 To export locally, install the .NET export templates of Godot 4.6.2 (in the editor: Editor, Manage Export Templates), and run, e.g.:
 
@@ -219,7 +223,8 @@ $GODOT --headless --path . --export-release "Linux" build/linux/head-invaders.x8
   We stay with ONNX Runtime 1.19, the last version whose libraries for macOS run on macOS 11 (from 1.20 on, they need macOS 13.3, and from 1.24 on, there is none for the Intel Macs).
   The camera on macOS lists no formats and delivers its frames as two planes (Y and CbCr), which `CameraHeadTracker` converts to RGB itself (`YcbcrConverter`).
   On the first start, macOS asks for the permission to use the camera; `CameraHeadTracker` tries again every few seconds to start the camera until the players allow it.
-  The app is signed ad hoc and not notarized, so the players open it the first time with a right click and Open.
+  The publish workflow signs the app with our Developer ID and notarizes it, so macOS opens it without asking.
+  When you export it locally, the app is only signed ad hoc, and you open it the first time with a right click and Open.
 
 [CameraServerExtension]: https://github.com/j20001970/godot-cameraserver-extension
 [godotengine/godot#108538]: https://github.com/godotengine/godot/pull/108538

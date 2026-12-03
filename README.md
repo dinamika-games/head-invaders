@@ -30,7 +30,7 @@ You need a webcam; on Linux and Windows, it has to support 640x480 in the YUYV f
 Godot 4.6 has no camera on Windows, so the Windows package brings [CameraServerExtension] along.
 The macOS package runs on the Intel and the Apple Silicon Macs, from macOS 11 on.
 macOS asks for the permission to use the camera on the first start.
-The app is not notarized, so open it the first time with a right click and Open.
+The app is signed and notarized, so macOS opens it without asking.
 
 [CameraServerExtension]: https://github.com/j20001970/godot-cameraserver-extension
 
